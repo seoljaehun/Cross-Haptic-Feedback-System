@@ -74,7 +74,7 @@ static float gimPitch = 0.0f, gimYaw = 0.0f, gimRoll = 0.0f;
 static float fPitch = 0.0f, fYaw = 0.0f, fRoll = 0.0f;
 static bool  gimInit = false;
 static bool forceActive = false;
-static uint32_t gimbalGuardUntil = 0;   // 이 시각까지 짐벌 보호 (노이즈 차단)
+static uint32_t gimbalGuardUntil = 0;
 
 // ---- 캘리브레이션 영점 ----
 static float zeroBase = 0.0f, zeroA2 = 0.0f, zeroA3 = 0.0f;
@@ -164,12 +164,12 @@ float readAS5600(uint8_t ch) {
   Wire.beginTransmission(AS5600_ADDR);
   Wire.write(AS5600_RAW_ANGLE);
   if (Wire.endTransmission(false) != 0) {
-    Serial.printf("[I2C FAIL] ch=%d (endTransmission)\n", ch);   // ★
+    Serial.printf("[I2C FAIL] ch=%d (endTransmission)\n", ch);
     return -1.0f;
   }
   Wire.requestFrom(AS5600_ADDR, 2);
   if (Wire.available() < 2) {
-    Serial.printf("[I2C FAIL] ch=%d (requestFrom)\n", ch);       // ★
+    Serial.printf("[I2C FAIL] ch=%d (requestFrom)\n", ch);
     return -1.0f;
   }
   uint8_t hi = Wire.read();
@@ -204,7 +204,7 @@ void readGimbal() {
     if (r >= 0) fRoll  = r;
     gimInit = true;
   } else {
-    bool guarding = (millis() < gimbalGuardUntil);   // 보호 구간인가
+    bool guarding = (millis() < gimbalGuardUntil);
 
     // 충돌 중 or 보호 구간이면 강한 필터 + 높은 점프 제한
     float alpha   = (forceActive || guarding) ? 0.1f : ALPHA;
