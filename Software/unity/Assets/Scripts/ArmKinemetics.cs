@@ -17,15 +17,14 @@ public class ArmKinematics : MonoBehaviour
     public Transform handModel;
 
     [Header("k순간 손 목표 월드 회전 (손바닥-바닥+손가락-정면)")]
-    // 에디터에서 손을 그 자세로 두고 handModel.rotation.eulerAngles 읽은 값
     public Vector3 handWorldTargetEuler = new Vector3(0f, 184.098f, 349f);
 
     [Header("각 관절 회전축 (로컬)")]
     public Vector3 axis1Dir = new Vector3(0, 1, 0);
     public Vector3 axis2Dir = new Vector3(1, 0, 0);
     public Vector3 axis3Dir = new Vector3(1, 0, 0);
-    public Vector3 pitchDir = new Vector3(0, 1, 0);   // ★ 수정: 실제 pitch축
-    public Vector3 yawDir   = new Vector3(1, 0, 0);   // ★ 수정: 실제 yaw축
+    public Vector3 pitchDir = new Vector3(0, 1, 0);
+    public Vector3 yawDir   = new Vector3(1, 0, 0);
     public Vector3 rollDir  = new Vector3(0, 0, 1);
 
     [Header("각 관절 부호 (방향 반대면 -1)")]
@@ -64,7 +63,7 @@ public class ArmKinematics : MonoBehaviour
     {
         if (tracker == null) return;
 
-        // ★ C 패킷 도착: 팔 동기화 + 짐벌 원점(baseP/Y/R) 계산
+        // C 패킷 도착: 팔 동기화 + 짐벌 원점(baseP/Y/R) 계산
         if (tracker.hasCalib)
         {
             calibBase = tracker.baseAbs;
@@ -72,28 +71,28 @@ public class ArmKinematics : MonoBehaviour
             calibA3   = tracker.axis3Abs;
             tracker.hasCalib = false;
 
-            // ① 팔 3축을 동기화 자세로 먼저 적용 (WristCenter 월드 확정)
+            // 팔 3축을 동기화 자세로 먼저 적용 (WristCenter 월드 확정)
             ApplyArm(calibBase, calibA2, calibA3);
 
-            // ② 짐벌 부모(WristCenter)의 월드 회전
+            // 짐벌 부모(WristCenter)의 월드 회전
             Quaternion W_parent = gimbalPitch.parent.rotation;
 
-            // ③ 손 목표 월드 → GimbalRoll 목표 월드
+            // 손 목표 월드 → GimbalRoll 목표 월드
             Quaternion R_target = Quaternion.Euler(handWorldTargetEuler)
                                   * Quaternion.Inverse(L_const);
 
-            // ④ 짐벌 누적 로컬회전 = inverse(W_parent) × R_target
+            // 짐벌 누적 로컬회전 = inverse(W_parent) × R_target
             Quaternion R_local = Quaternion.Inverse(W_parent) * R_target;
 
             Debug.Log($"[DIAG] W_parent={W_parent.eulerAngles}");
             Debug.Log($"[DIAG] R_target={R_target.eulerAngles}");
             Debug.Log($"[DIAG] R_local={R_local.eulerAngles}");
 
-            // ⑤ Y(pitch)→X(yaw)→Z(roll) 순서로 분해
+            // Y(pitch)→X(yaw)→Z(roll) 순서로 분해
             DecomposeYXZ(R_local, out float tp, out float ty, out float tr);
             Debug.Log($"[DIAG] decompose result: pitch={tp:F1} yaw={ty:F1} roll={tr:F1}");
 
-            // ⑥ 원점 세팅 (초기 로컬 0이므로 AngleAxis 그대로)
+            // 원점 세팅 (초기 로컬 0이므로 AngleAxis 그대로)
             baseP = Quaternion.AngleAxis(tp, pitchDir);
             baseY = Quaternion.AngleAxis(ty, yawDir);
             baseR = Quaternion.AngleAxis(tr, rollDir);
@@ -108,13 +107,13 @@ public class ArmKinematics : MonoBehaviour
 
         if (!synced || !tracker.hasData) return;
 
-        // ★ 팔: 절대각 + 상대각
+        // 팔: 절대각 + 상대각
         float baseTotal = calibBase + tracker.baseDeg;
         float a2Total   = calibA2   + tracker.axis2Deg;
         float a3Total   = calibA3   + tracker.axis3Deg;
         ApplyArm(baseTotal, a2Total, a3Total);
 
-        // ★ 짐벌: 원점(baseP/Y/R) × 센서 상대각
+        // 짐벌: 원점(baseP/Y/R) × 센서 상대각
         if (gimbalPitch)
             gimbalPitch.localRotation = baseP * Quaternion.AngleAxis(signPitch * tracker.pitchDeg, pitchDir);
         if (gimbalYaw)
@@ -161,7 +160,6 @@ public class ArmKinematics : MonoBehaviour
         }
         else
         {
-            // 짐벌락 특이점 (거의 안 옴)
             pitchY = Mathf.Atan2(-m20, m00) * Mathf.Rad2Deg;
             rollZ  = 0f;
         }
