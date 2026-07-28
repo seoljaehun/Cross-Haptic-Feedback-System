@@ -18,8 +18,6 @@ public class ArmVisualizer : MonoBehaviour
         Gizmos.color = jointColor;
         Gizmos.DrawSphere(current.position, jointSize);
 
-        // ★ 추가된 부분: 현재 관절의 이름이 "HandMount"라면 
-        // 여기서 함수를 종료하여 자식(손 모델)으로 선이 이어지지 않게 차단합니다.
         if (current.name == "HandMount")
         {
             return; 
