@@ -15,7 +15,7 @@ public class ForceFeedback : MonoBehaviour
     public Transform handProxy;
 
     [Header("벽 설정 (여러 개)")]
-    public Wall[] walls = new Wall[3];   // ★ 벽 3개 (인스펙터에서 채움)
+    public Wall[] walls = new Wall[3];
 
     [Header("전송 설정")]
     public HandTracker handTracker;
@@ -30,7 +30,7 @@ public class ForceFeedback : MonoBehaviour
     [Header("디버그 (읽기용)")]
     public float dMax = 0f;
     public bool contact = false;
-    public int activeWall = -1;          // ★ 현재 닿은 벽 인덱스
+    public int activeWall = -1; 
     public Vector3 forceWorld = Vector3.zero;
     public Vector3 forceBase = Vector3.zero;
     public float forceMag = 0f;
@@ -46,13 +46,11 @@ public class ForceFeedback : MonoBehaviour
             rotOffset = Quaternion.Inverse(transparentHand.rotation) * handProxy.rotation;
     }
 
-    // 특정 벽의 법선 (월드)
     Vector3 WallNormalWorld(Wall w)
     {
         return w.wall.TransformDirection(w.localNormal.normalized);
     }
 
-    // 특정 벽의 두께 절반 (법선 방향)
     float WallHalfThickness(Wall w)
     {
         Vector3 n = w.localNormal.normalized;
