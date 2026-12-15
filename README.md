@@ -41,10 +41,14 @@ Base, Axis 2, Axis 3 모터와 말단의 3축 Gimbal Wrist로 구성된 추적 �
 
 관절 하우징과 링크 등 주요 기구부를 CAD로 설계하고 3D 프린팅으로 제작. 관절별 구동부에는 다음 감속기 구조를 적용하도록 설계.
 
+<div align="center">
+
 | Joint | Gear Type | Reduction Ratio |
-| --- | --- | ---: |
+| :---: | :---: | :---: |
 | Axis 1 (Base) | Planetary Gear | 7.0:1 |
 | Axis 2, 3 | Compound Planetary Gear | 9.61:1 |
+
+</div>
 
 <p align="center">
   <img src="Docs/README/tracking-frame-joint-assembly.jpg" alt="추적 프레임 관절 조립" width="250">
